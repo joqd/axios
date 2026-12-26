@@ -35,7 +35,7 @@ Write unit tests for:
 - money and order state calculations
 - provisioning idempotency, retries, timeouts, and failure handling
 - migrations and important data constraints
-- security-sensitive behavior such as token redaction
+- security-sensitive behavior such as authorization and ownership checks
 - non-trivial pure logic where a regression would be costly
 
 Do not write tests for:

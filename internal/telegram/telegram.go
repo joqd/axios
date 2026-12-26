@@ -1,7 +1,6 @@
 package telegram
 
 import (
-	"errors"
 	"log/slog"
 	"net/http"
 	"net/url"
@@ -47,11 +46,11 @@ func newBot(opts options) (*tele.Bot, error) {
 		Synchronous: true,
 		Offline:     opts.offline,
 		OnError: func(err error, _ tele.Context) {
-			opts.logger.Error("telegram request failed", "error", RedactToken(err.Error(), opts.token))
+			opts.logger.Error("telegram request failed", "error", err)
 		},
 	})
 	if err != nil {
-		return nil, errors.New(RedactToken(err.Error(), opts.token))
+		return nil, err
 	}
 
 	handlers.Register(bot)
