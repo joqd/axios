@@ -10,6 +10,7 @@ Go Telegram bot that sells V2Ray configs, provisioned on a remote 3x-ui panel. S
 ## Boundaries
 
 - Business logic lives in `internal/<feature>/`. `internal/telegram/` only translates updates into service calls.
+- Telegram handlers live in `internal/telegram/handlers` and UI builders and texts in `internal/telegram/ui`.
 - Only `internal/xui/` talks to the panel. Features never import `xui` or `telegram`: declare an interface in the feature's `ports.go` and wire it in `internal/app/`.
 - Do not add dependencies, caches, or external services without asking.
 
@@ -35,4 +36,4 @@ Go Telegram bot that sells V2Ray configs, provisioned on a remote 3x-ui panel. S
 - 3x-ui API: use `docs/3xui-api.md`, not memory. Tests use `xui.Fake`, never a real panel.
 - Never edit `internal/*/db/`. Edit `queries.sql`, then run `make gen`.
 - Never edit an existing migration. Add a new one.
-- User-facing text is Persian and lives in `internal/telegram/texts.go`.
+- User-facing text is Persian and lives in `internal/telegram/ui/texts.go`.
