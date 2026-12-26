@@ -11,29 +11,22 @@ const (
 func startMenu() *tele.InputRichMessage {
 	return &tele.InputRichMessage{
 		Blocks: []tele.InputRichBlock{
-			tele.InputRichBlockSectionHeading{
-				Text: tele.RichText{Plain: startHeading},
-				Size: 1,
-			},
 			tele.InputRichBlockParagraph{
 				Text: tele.RichText{Plain: startWelcome},
 			},
+			tele.InputRichBlockDivider{},
 			tele.InputRichBlockButtons{
-				Align: "center",
 				Buttons: []tele.RichMessageButton{
 					{
 						Text:   tele.RichText{Plain: startTestButton},
-						Style:  tele.ButtonStyleSuccess,
 						Unique: startTestEndpoint,
 					},
 					{
 						Text:   tele.RichText{Plain: startAboutButton},
-						Style:  tele.ButtonStylePrimary,
 						Unique: startAboutEndpoint,
 					},
 					{
 						Text:   tele.RichText{Plain: startCloseButton},
-						Style:  tele.ButtonStyleDanger,
 						Unique: startCloseEndpoint,
 					},
 				},

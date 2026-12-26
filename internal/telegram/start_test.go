@@ -105,7 +105,6 @@ func TestStartSendsRichMenu(t *testing.T) {
 		Blocks []struct {
 			Type    string `json:"type"`
 			Text    string `json:"text"`
-			Size    int    `json:"size"`
 			Align   string `json:"align"`
 			Buttons []struct {
 				Text         string `json:"text"`
@@ -121,34 +120,33 @@ func TestStartSendsRichMenu(t *testing.T) {
 		t.Fatalf("blocks = %d, want 3", len(rich.Blocks))
 	}
 
-	if rich.Blocks[0].Type != "heading" || rich.Blocks[0].Text != startHeading || rich.Blocks[0].Size != 1 {
-		t.Fatalf("heading block = %+v", rich.Blocks[0])
+	if rich.Blocks[0].Type != "paragraph" || rich.Blocks[0].Text != startWelcome {
+		t.Fatalf("paragraph block = %+v", rich.Blocks[0])
 	}
-	if rich.Blocks[1].Type != "paragraph" || rich.Blocks[1].Text != startWelcome {
-		t.Fatalf("paragraph block = %+v", rich.Blocks[1])
+	if rich.Blocks[1].Type != "divider" {
+		t.Fatalf("separator block = %+v", rich.Blocks[1])
 	}
 
 	buttonsBlock := rich.Blocks[2]
-	if buttonsBlock.Type != "buttons" || buttonsBlock.Align != "center" {
-		t.Fatalf("buttons block = %+v", buttonsBlock)
+	if buttonsBlock.Type != "buttons" || buttonsBlock.Align != "" {
+		t.Fatalf("buttons block = %+v, want default left alignment", buttonsBlock)
 	}
 	if len(buttonsBlock.Buttons) != 3 {
 		t.Fatalf("buttons = %d, want 3", len(buttonsBlock.Buttons))
 	}
 
 	wantButtons := []struct {
-		text  string
-		style string
-		data  string
+		text string
+		data string
 	}{
-		{startTestButton, string(tele.ButtonStyleSuccess), "\f" + startTestEndpoint},
-		{startAboutButton, string(tele.ButtonStylePrimary), "\f" + startAboutEndpoint},
-		{startCloseButton, string(tele.ButtonStyleDanger), "\f" + startCloseEndpoint},
+		{startTestButton, "\f" + startTestEndpoint},
+		{startAboutButton, "\f" + startAboutEndpoint},
+		{startCloseButton, "\f" + startCloseEndpoint},
 	}
 	for i, want := range wantButtons {
 		got := buttonsBlock.Buttons[i]
-		if got.Text != want.text || got.Style != want.style || got.CallbackData != want.data {
-			t.Fatalf("button[%d] = %+v, want text=%q style=%q data=%q", i, got, want.text, want.style, want.data)
+		if got.Text != want.text || got.Style != "" || got.CallbackData != want.data {
+			t.Fatalf("button[%d] = %+v, want plain text=%q data=%q without style", i, got, want.text, want.data)
 		}
 	}
 }
