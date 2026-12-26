@@ -23,6 +23,13 @@ Go Telegram bot that sells V2Ray configs, provisioned on a remote 3x-ui panel. S
 - Treat callback data as untrusted: verify that the sender owns the record or is an admin.
 - Never log tokens or config/subscription links.
 
+## Telegram UI
+
+- Do not use emojis anywhere unless the user asks.
+- Use plain text in Rich Messages; do not add headings or other rich blocks unless the user asks.
+- Place buttons at the bottom after a divider separator, with normal left alignment and no centering.
+- Do not use button colors, themes, or styles unless the user asks.
+
 ## Sources of truth
 
 - 3x-ui API: use `docs/3xui-api.md`, not memory. Tests use `xui.Fake`, never a real panel.

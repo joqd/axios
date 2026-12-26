@@ -54,6 +54,10 @@ func newBot(opts options) (*tele.Bot, error) {
 	}
 
 	bot.Handle("/ping", handlePing)
+	bot.Handle("/start", handleStart)
+	bot.Handle(&tele.RichMessageButton{Unique: startTestEndpoint}, handleStartTest)
+	bot.Handle(&tele.RichMessageButton{Unique: startAboutEndpoint}, handleStartAbout)
+	bot.Handle(&tele.RichMessageButton{Unique: startCloseEndpoint}, handleStartClose)
 	return bot, nil
 }
 
