@@ -34,7 +34,12 @@ git switch -c feat/renew-plan origin/main
 - A title in the commit format.
 - A body in a Markdown code block, ready to paste: what and why, how it was verified, and risks (migrations, money, order states).
 
-A human reviews and squash-merges. Never merge the branch into `main` yourself.
+A human reviews the PR.
+
+## Merge approval
+- After completing each feature, ask the user explicitly for approval before merging its branch.
+- Do not merge without a fresh confirmation after the feature is done. Approval of a plan or an earlier general instruction is not merge approval.
+- If the user has not confirmed, leave the branch open and mention in the handoff that merge approval is pending.
 
 ## Migrations
 If `main` gained a migration newer than your unmerged one, rename yours with a newer timestamp. Otherwise goose rejects it as out of order.
