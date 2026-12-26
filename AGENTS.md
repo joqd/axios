@@ -10,7 +10,7 @@ Go Telegram bot that sells V2Ray configs, provisioned on a remote 3x-ui panel. S
 ## Boundaries
 
 - Business logic lives in `internal/<feature>/`. `internal/telegram/` only translates updates into service calls.
-- Telegram handlers live in `internal/telegram/handlers`, UI builders and texts in `internal/telegram/ui`, and shared test fakes in `internal/telegram/internal/testsupport`.
+- Telegram handlers live in `internal/telegram/handlers` and UI builders and texts in `internal/telegram/ui`.
 - Only `internal/xui/` talks to the panel. Features never import `xui` or `telegram`: declare an interface in the feature's `ports.go` and wire it in `internal/app/`.
 - Do not add dependencies, caches, or external services without asking.
 

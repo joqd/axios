@@ -26,15 +26,32 @@ Create the task branch first (see the `git-flow` skill). Then work from the insi
 4. Telegram handler and texts
 5. Wiring in `internal/app/`
 
-For a bug, start with a test that fails because of it.
+For an important logic bug, start with a focused test that fails because of it. Do not force this for UI, Telegram transport, config, or wiring fixes.
 
-## 4. Test
+## 4. Test selectively
+Tests are for important behavior and regressions, not for coverage of every layer.
+
+Write unit tests for:
+- money and order state calculations
+- provisioning idempotency, retries, timeouts, and failure handling
+- migrations and important data constraints
+- security-sensitive behavior such as token redaction
+- non-trivial pure logic where a regression would be costly
+
+Do not write tests for:
+- Telegram transport, handlers, callbacks, menus, button payloads, or command wiring
+- config parsing and simple validation
+- thin constructors, getters, adapters, or wiring
+- network behavior or fake API scaffolding added only for coverage
+
+When a test is needed:
 - Service tests use a real SQLite database in `t.TempDir()` and `xui.Fake`.
 - Money or provisioning changes must cover: the same request twice, a panel error, and a timeout after the client was already created.
+- Keep tests small, deterministic, and table-driven where it helps.
 
 ## 5. Verify
 - Run `make check`.
-- Do not delete, skip, or weaken tests, or add `//nolint`, to get a pass. That hides the problem.
+- Do not skip or weaken important tests, or add `//nolint`, to get a pass. That hides the problem. Tests for low-value areas or removed behavior may be deleted intentionally.
 - If it still fails after three different fixes, stop and report what you tried.
 
 ## 6. Review and hand off

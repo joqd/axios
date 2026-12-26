@@ -4,14 +4,14 @@ import (
 	"net/url"
 	"strings"
 	"testing"
-
-	"github.com/joqd/axios/internal/telegram/internal/testsupport"
 )
 
 func TestRedactToken(t *testing.T) {
-	input := "raw=" + testsupport.TestToken + " query=" + url.QueryEscape(testsupport.TestToken)
-	output := RedactToken(input, testsupport.TestToken)
-	if strings.Contains(output, testsupport.TestToken) || strings.Contains(output, url.QueryEscape(testsupport.TestToken)) {
+	const token = "123456:TEST-token"
+
+	input := "raw=" + token + " query=" + url.QueryEscape(token)
+	output := RedactToken(input, token)
+	if strings.Contains(output, token) || strings.Contains(output, url.QueryEscape(token)) {
 		t.Fatalf("RedactToken left the token in %q", output)
 	}
 }
