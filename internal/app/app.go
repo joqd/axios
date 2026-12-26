@@ -2,7 +2,6 @@ package app
 
 import (
 	"context"
-	"errors"
 	"log/slog"
 	"os"
 
@@ -20,10 +19,7 @@ func Run(ctx context.Context, logger *slog.Logger) error {
 		logger = slog.Default()
 	}
 
-	if err := run(ctx, cfg, logger); err != nil {
-		return redactError(err, cfg.BotToken)
-	}
-	return nil
+	return run(ctx, cfg, logger)
 }
 
 func run(ctx context.Context, cfg Config, logger *slog.Logger) error {
@@ -58,11 +54,4 @@ func run(ctx context.Context, cfg Config, logger *slog.Logger) error {
 	}
 
 	return nil
-}
-
-func redactError(err error, token string) error {
-	if err == nil {
-		return nil
-	}
-	return errors.New(telegram.RedactToken(err.Error(), token))
 }

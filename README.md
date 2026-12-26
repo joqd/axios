@@ -36,6 +36,6 @@ SQLite uses WAL mode, `busy_timeout`, and foreign keys. Migrations live in `inte
 
 ## Telegram package layout
 
-- `internal/telegram`: bot construction, Telegram HTTP client, token redaction.
+- `internal/telegram`: bot construction and Telegram HTTP client.
 - `internal/telegram/handlers`: command and callback handlers, registered in `register.go`.
 - `internal/telegram/ui`: Persian texts and shared Rich Message/button builder.
