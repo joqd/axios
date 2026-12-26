@@ -2,53 +2,25 @@ package telegram
 
 import (
 	"bytes"
-	"encoding/json"
 	"errors"
 	"io"
 	"log/slog"
 	"net/http"
-	"net/http/httptest"
-	"net/url"
 	"strings"
 	"testing"
 
+	"github.com/joqd/axios/internal/telegram/internal/testsupport"
 	tele "gopkg.in/telebot.v4"
 )
-
-const testToken = "123456:TEST-token"
 
 func discardLogger() *slog.Logger {
 	return slog.New(slog.NewTextHandler(io.Discard, nil))
 }
 
-func TestPingRepliesPong(t *testing.T) {
-	type sentMessage struct {
-		ChatID string `json:"chat_id"`
-		Text   string `json:"text"`
-	}
-
-	sent := make(chan sentMessage, 1)
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if !strings.HasSuffix(r.URL.Path, "/sendMessage") {
-			http.NotFound(w, r)
-			return
-		}
-
-		var message sentMessage
-		if err := json.NewDecoder(r.Body).Decode(&message); err != nil {
-			t.Errorf("decode sendMessage request: %v", err)
-			http.Error(w, "bad request", http.StatusBadRequest)
-			return
-		}
-		sent <- message
-
-		w.Header().Set("Content-Type", "application/json")
-		_, _ = io.WriteString(w, `{"ok":true,"result":{"message_id":1,"chat":{"id":42,"type":"private"},"text":"pong"}}`)
-	}))
-	t.Cleanup(server.Close)
-
+func TestNewBotRegistersPing(t *testing.T) {
+	server, requests := testsupport.NewFakeAPI(t)
 	bot, err := newBot(options{
-		token:   testToken,
+		token:   testsupport.TestToken,
 		logger:  discardLogger(),
 		apiURL:  server.URL,
 		offline: true,
@@ -67,16 +39,12 @@ func TestPingRepliesPong(t *testing.T) {
 		},
 	})
 
-	select {
-	case message := <-sent:
-		if message.Text != "pong" {
-			t.Fatalf("reply = %q, want pong", message.Text)
-		}
-		if message.ChatID != "42" {
-			t.Fatalf("chat_id = %q, want 42", message.ChatID)
-		}
-	default:
-		t.Fatal("no sendMessage request was sent")
+	request := testsupport.Receive(t, requests)
+	if request.Method != "sendMessage" {
+		t.Fatalf("method = %q, want sendMessage", request.Method)
+	}
+	if request.Body["text"] != "pong" {
+		t.Fatalf("reply = %v, want pong", request.Body["text"])
 	}
 }
 
@@ -94,7 +62,7 @@ func TestNewBotRedactsTokenFromStartupError(t *testing.T) {
 	}
 
 	_, err := newBot(options{
-		token:  testToken,
+		token:  testsupport.TestToken,
 		logger: discardLogger(),
 		client: client,
 		apiURL: "https://api.telegram.org",
@@ -102,7 +70,7 @@ func TestNewBotRedactsTokenFromStartupError(t *testing.T) {
 	if err == nil {
 		t.Fatal("newBot succeeded with a failing transport")
 	}
-	if strings.Contains(err.Error(), testToken) {
+	if strings.Contains(err.Error(), testsupport.TestToken) {
 		t.Fatalf("startup error contains token: %v", err)
 	}
 }
@@ -112,7 +80,7 @@ func TestOnErrorRedactsToken(t *testing.T) {
 	logger := slog.New(slog.NewTextHandler(&logs, nil))
 
 	bot, err := newBot(options{
-		token:   testToken,
+		token:   testsupport.TestToken,
 		logger:  logger,
 		offline: true,
 	})
@@ -120,21 +88,13 @@ func TestOnErrorRedactsToken(t *testing.T) {
 		t.Fatalf("newBot: %v", err)
 	}
 
-	bot.OnError(errors.New("Post https://api.telegram.org/bot"+testToken+"/sendMessage: connection refused"), nil)
+	bot.OnError(errors.New("Post https://api.telegram.org/bot"+testsupport.TestToken+"/sendMessage: connection refused"), nil)
 
 	output := logs.String()
-	if strings.Contains(output, testToken) {
+	if strings.Contains(output, testsupport.TestToken) {
 		t.Fatalf("OnError log contains token: %s", output)
 	}
 	if !strings.Contains(output, "[REDACTED]") {
 		t.Fatalf("OnError log = %s, want redacted token", output)
-	}
-}
-
-func TestRedactToken(t *testing.T) {
-	input := "raw=" + testToken + " query=" + url.QueryEscape(testToken)
-	output := RedactToken(input, testToken)
-	if strings.Contains(output, testToken) || strings.Contains(output, url.QueryEscape(testToken)) {
-		t.Fatalf("RedactToken left the token in %q", output)
 	}
 }

@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"net/url"
 
+	"github.com/joqd/axios/internal/telegram/handlers"
 	tele "gopkg.in/telebot.v4"
 )
 
@@ -53,14 +54,6 @@ func newBot(opts options) (*tele.Bot, error) {
 		return nil, errors.New(RedactToken(err.Error(), opts.token))
 	}
 
-	bot.Handle("/ping", handlePing)
-	bot.Handle("/start", handleStart)
-	bot.Handle(&tele.RichMessageButton{Unique: startTestEndpoint}, handleStartTest)
-	bot.Handle(&tele.RichMessageButton{Unique: startAboutEndpoint}, handleStartAbout)
-	bot.Handle(&tele.RichMessageButton{Unique: startCloseEndpoint}, handleStartClose)
+	handlers.Register(bot)
 	return bot, nil
-}
-
-func handlePing(c tele.Context) error {
-	return c.Send(pongText)
 }
