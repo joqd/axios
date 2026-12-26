@@ -1,0 +1,30 @@
+version: "2"
+
+run:
+  timeout: 5m
+
+linters:
+  default: standard
+  enable:
+    - depguard
+  settings:
+    depguard:
+      rules:
+        panel-boundary:
+          list-mode: lax
+          files:
+            - $all
+            - "!**/internal/app/**"
+            - "!**/internal/xui/**"
+          deny:
+            - pkg: github.com/joqd/axios/internal/xui
+              desc: "only internal/xui and internal/app may import internal/xui; features must use a port interface"
+        telegram-boundary:
+          list-mode: lax
+          files:
+            - $all
+            - "!**/internal/app/**"
+            - "!**/internal/telegram/**"
+          deny:
+            - pkg: github.com/joqd/axios/internal/telegram
+              desc: "features must not import internal/telegram; declare a port and wire it in internal/app"
